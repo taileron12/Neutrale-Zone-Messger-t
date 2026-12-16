@@ -1,72 +1,93 @@
-# Planung für ein Messgerät zur Bestimmung der neutralen Zone
+# Messgerät zur Bestimmung der neutralen Zone
 
-**Stand:** 16.12.2026 – Projektstart / Grobplanung
+**Stand: 16.12.2026.** Konzept für das Einstellen der neutralen Bürstenlage an einer stillstehenden Gleichstrommaschine im Prüffeld.
 
-## 1. Projektziel
+## Präsentation und Unterlagen
 
-Entwicklung eines automatisierten Messgeräts für das Einstellen der neutralen Zone (Bürstenstellung) an Gleichstrommaschinen im Prüffeld. Das Gerät soll das bisherige Verfahren mit Galvanometer unterstützen bzw. perspektivisch ersetzen und die Einstellung nachvollziehbarer und reproduzierbarer machen.
+| Datei | Inhalt |
+| --- | --- |
+| [index.html](index.html) | Interaktive Chef-Präsentation mit zehn Folien, Geräte-Demo, Oszillogramm, Architektur und Feldregelung |
+| [docs/machbarkeitsstudie.md](docs/machbarkeitsstudie.md) | Technische Herleitung, Rollen der Baugruppen, Machbarkeit, offene Fragen und Nachweisplan |
+| [docs/projektstart.md](docs/projektstart.md) | Unveränderte ursprüngliche Projektplanung und Beschreibung des bisherigen Galvanometerverfahrens |
 
-Diese README ist das zentrale Planungsdokument. Anforderungen, Entscheidungen, offene Fragen, Messversuche und spätere Hardware- und Softwarekonzepte werden hier fortlaufend festgehalten.
+### Präsentation öffnen
 
-## 2. Bisheriges Messverfahren (Ist-Zustand)
+Die Datei [index.html](index.html) auf GitHub öffnen und über **Download raw file** herunterladen. Anschließend die heruntergeladene HTML-Datei im Browser öffnen. Die Präsentation ist vollständig in dieser einen Datei enthalten und benötigt weder Installation noch Internetverbindung für die Demo. Externe Quellenlinks benötigen Internet.
 
-- Die Gleichstrommaschine steht still.
-- Die Hauptfeldwicklung wird mit Gleichstrom erregt.
-- Durch Abschalten der Erregung wird eine zeitliche Änderung des magnetischen Flusses erzeugt.
-- Ein Galvanometer am Anker bzw. zwischen den Bürsten erfasst den daraus entstehenden Spannungsausschlag.
-- Die Bürstenbrücke wird verstellt und der Versuch wiederholt, bis der resultierende Ausschlag möglichst nahe null liegt.
+GitHub zeigt HTML-Dateien in der Repository-Ansicht als Quelltext. Für die Nutzung der heruntergeladenen Präsentation ist keine zusätzliche Webveröffentlichung erforderlich.
 
-Dieses Verfahren wird als induktive Stoßmethode (Kick-Test) bezeichnet. Die Feldabschaltung muss mit einer geeigneten, sicheren Beschaltung erfolgen.
+Bedienung:
 
-## 3. Physikalisches Messprinzip
+- Mit **Weiter**, **Zurück** oder den Pfeiltasten durch die Folien wechseln.
+- **Geräte-Demo öffnen** führt direkt zur interaktiven Ansicht.
+- **Alle Folien** zeigt die gesamte Präsentation untereinander.
+- **Drucken / PDF** verwendet den Druckdialog des Browsers.
+- In der Demo Bürstenstellung, automatische Felderregung, manuelle Erregung und Fehlerzustände ausprobieren.
 
-Bei stillstehendem Anker beruht das Messsignal auf der zeitlichen Änderung der Flussverkettung, nicht auf einer durch Drehbewegung erzeugten Generatorspannung.
+Die Demo zeigt normierte Modellwerte. Sie enthält keine echte Hardwareanbindung, keine Messdaten und keine kalibrierte Winkelanzeige.
 
-Vereinfacht gilt bei festgehaltener Bürstenstellung und näherungsweise linearem Magnetkreis:
+## Projektziel und erwarteter Nutzen
 
-`u_A(t) = -dΨ_A/dt ≈ -M(α) · dI_E/dt`
+Ein kontinuierlicher Lagebalken mit Nullmarke und ein kalibrierter Richtungshinweis sollen das Einstellen des Bürstenkreuzes nachvollziehbarer machen. Definierte Anregung und dokumentierte Prüfbedingungen sollen die Wiederholbarkeit unterstützen.
 
-- `u_A`: induzierte Spannung zwischen den Bürsten (Vorzeichen abhängig von der Anschlusskonvention)
-- `Ψ_A`: effektive Flussverkettung des abgegriffenen Ankerkreises
-- `I_E`: Hauptfeldstrom
-- `M(α)`: effektive Gegeninduktivität als Funktion der elektrischen Bürstenstellung α
+Das bisherige Verfahren mit Gleichstromerregung, Feldänderung und Galvanometerausschlag bleibt der Ausgangspunkt für den Vergleich. Die erste Entwicklungsstufe automatisiert die Messung. Die Bürstenbrücke wird weiterhin von Hand verstellt.
 
-In der idealen neutralen Stellung stehen die magnetischen Achsen der Feld- und Ankerwicklung elektrisch im rechten Winkel. Die resultierende induzierte Spannung am Bürstenabgriff verschwindet idealerweise. In einzelnen Spulen können weiterhin Spannungen entstehen, deren Beiträge sich am Abgriff aufheben.
+Zeitersparnis, Kosten, erreichbare Genauigkeit und Entwicklungsdauer sind noch nicht nachgewiesen.
 
-Auf den beiden Seiten der neutralen Zone besitzt der Spannungsstoß entgegengesetzte Polarität (bei gleicher Erregerstromänderung und Anschlusskonvention). Damit lässt sich ein Nulldurchgang suchen. Das Verfahren bestimmt die neutrale Stellung im Stillstand ohne Ankerlaststrom; es ist kein direkter Nachweis der Kommutierungsqualität unter Last.
+## Aktueller Konzeptstand
 
-## 4. Zielkonzept für die Automatisierung (Entwurf)
+| Bereich | Festgehaltener Ansatz |
+| --- | --- |
+| Maschine | Stillstehende Gleichstrommaschine |
+| Erregung | Definiertes periodisches, möglichst sinusförmiges Feldstromprofil |
+| Leistungsstufe | VESC als Treiberkandidat, konkreten Betriebsmodus und Firmware prüfen |
+| Messung | Separates geschütztes, galvanisch getrenntes Analogfrontend und ADC |
+| Auswertung | ESP32, phasensynchrone signierte Auswertung mit Referenz auf die tatsächliche Erregung |
+| Kommunikation | ESP32–VESC über CAN für Freigaben, Parameter und Status |
+| Anzeige | Relativer Lageindikator, Nullbereich, Richtung und Messgültigkeit |
+| Messbereich | Feste Verstärkung und fester Messbereich der Auswerteelektronik |
+| Anpassung | Begrenzte Änderung der Felderregung |
+| Verstellung | Manuell, keine festgelegte motorische Verstellung |
 
-- Reproduzierbare, gesteuerte Erregung und Feldstromänderung.
-- Zeitlich synchronisierte Erfassung des induzierten Spannungssignals am Anker.
-- Digitale Auswertung von Vorzeichen, Amplitude und ggf. Spannungs-Zeit-Fläche.
-- Anzeige der Abweichung von der neutralen Zone und nach Kalibrierung der erforderlichen Verstellrichtung der Bürstenbrücke.
-- Wiederholbare Messungen und ggf. automatische Messwertmittelung sowie Dokumentation.
+Die getrennte Feldstromreferenz benötigt eine geeignete synchrone Erfassung. Gewöhnliche CAN-Statusnachrichten allein garantieren keinen ausreichenden Phasenbezug.
 
-Eine motorische Verstellung der Bürstenbrücke ist derzeit nicht festgelegt. Zunächst geht es um die Automatisierung der Messung.
+## Feldregelung bei festem Messbereich
 
-## 5. Offene Planungsfragen
+Die Elektronik schaltet den Messbereich nicht um. Bei großem Messsignal reduziert das Gerät die Erregung. Bei kleinem Signal kann es die Erregung innerhalb der zulässigen Grenzen erhöhen.
 
-- Welche Gleichstrommaschinen und Größenklassen sollen geprüft werden?
-- Welche Feldspannungen, Feldströme, Induktivitäten und Abschaltzeiten treten in der Praxis auf?
-- Welche Spannungsbereiche, Signalformen und Zeitverläufe sind am Anker zu erwarten? Welche Galvanometer-Empfindlichkeit wird heute benötigt?
-- Soll das Gerät eine eigene Erregerquelle enthalten oder eine vorhandene Prüffeldversorgung steuern?
-- Welche Messauflösung, Wiederholgenauigkeit und Nulltoleranz sind erforderlich?
-- Wie werden Anschluss- und Verstellrichtung eindeutig kalibriert?
-- Welche Auswertemethode ist robuster: Spitzenwert, zeitliches Integral oder eine andere Signalkenngröße? Soll der Feldstrom bzw. seine Änderung mit erfasst werden?
-- Welche Bedienung, Anzeige und ggf. Protokollierung werden benötigt?
-- Welche Hardware (Messverstärker, ADC, Mikrocontroller, Schaltelemente) und welche galvanische Trennung sind geeignet?
+Der Lageindikator berücksichtigt die tatsächlich gemessene Erregung. Im vereinfachten linearen Sinusmodell ist beispielsweise eine Normierung auf `2πf · Î_E` möglich. Ohne diese Normierung könnte die Feldregelung die Annäherung an die neutrale Lage verdecken.
 
-## 6. Sicherheit und Randbedingungen
+An der idealen Nullstelle verschwindet das nützliche Signal. Deshalb sind Strom-, Spannungs-, Temperatur- und Zeitgrenzen notwendig. Die Regelung darf die Erregung dort nicht unbegrenzt erhöhen. Fehlende Erregung und ein ungültiger Messpfad dürfen ebenfalls keine Nullanzeige auslösen.
 
-Die Hauptfeldwicklung speichert magnetische Energie. Eine schnelle Feldstromänderung kann erhebliche induktive Überspannungen verursachen. Schutz- und Abschaltbeschaltung, Spannungsfestigkeit, Energieaufnahme, galvanische Trennung, Messkreisschutz sowie sichere Stillsetzung und Freigabe der Maschine sind vor einem Aufbau für die tatsächlichen Maschinenparameter auszulegen. Ein ungeschütztes Unterbrechen des Feldkreises ist nicht vorgesehen.
+## Messprinzip und seine Grenzen
 
-## 7. Nächste Schritte
+Vereinfacht gilt im Stillstand:
 
-1. Anforderungen und bisherige Prüffeldpraxis im Detail besprechen.
-2. Vorhandene Messschaltung, Galvanometer und typische Maschinendaten dokumentieren.
-3. Spannungs- und Feldstromverläufe mit geeigneter Messtechnik erfassen.
-4. Anforderungen an Messsignalaufbereitung, Feldschaltung und Bedienung ableiten.
-5. Erst danach Hardware und Software festlegen und einen sicheren Prototyp planen.
+`u_A(t) ≈ -M(α) · dI_E/dt`
 
-**Status:** Messprinzip und Projektziel besprochen. Alle konkreten Hardware-, Software- und Sicherheitsauslegungen sind noch offen. Die unter Zielkonzept genannten Funktionen sind Vorschläge für die weitere Planung, keine bereits endgültig freigegebenen Anforderungen.
+Die effektive Kopplung M hängt von der Bürstenstellung und dem gewählten Abgriff ab. Das Vorzeichen hängt von der Anschlusskonvention ab. Die signierte Auswertung benötigt Polarität und Phase. Eine einfache Gleichrichtung vor dem ADC würde diese Information entfernen.
+
+Der Richtungspfeil muss für Anschlussbelegung und Blickrichtung kalibriert werden. Eine Gradangabe erfordert darüber hinaus eine maschinenspezifische Winkelkalibrierung.
+
+Die Messung betrifft die neutrale Lage im Stillstand ohne Ankerlaststrom. Sie ersetzt keinen Kommutierungsnachweis unter Last.
+
+## Belege und offene Machbarkeit
+
+ABB dokumentiert das AC-Minimumverfahren. SCHLEICH beschreibt ein industrielles Bedienkonzept mit Mittelpunkt-Balken und Richtungshinweis. Die verlinkten Quellen belegen nicht, dass die konkrete VESC-/ESP32-Kombination bereits funktioniert oder dass SCHLEICH unseren vorgeschlagenen Algorithmus verwendet.
+
+Die wesentlichen offenen Punkte sind:
+
+- Feldwiderstand, Induktivität und benötigter Prüfstrom.
+- Geeignete Erregerfrequenz und erreichbare Signalqualität.
+- Eignung des konkreten VESC-Modus für die Feldwicklung und die Nulldurchgänge.
+- Ausreichende Dynamik und Empfindlichkeit des festen Messbereichs.
+- Synchronität, Übertragungsphase und Wiederholbarkeit der Messung.
+- Technisch geeignete Isolation, Abschaltung und Aufnahme der Feldenergie.
+
+Aus dem Gespräch stammen typische Feldnennspannungen von 200–300 V. 48, 60 und 72 V wurden als mögliche Versorgung der Treiberstufe diskutiert. Eine Auswahl ist noch nicht getroffen. Der reduzierte Messbetrieb muss anhand von R, L, Frequenz und erforderlichem Signalpegel beurteilt werden.
+
+## Nächster Nachweis
+
+Zuerst bei fester Anregung ein reproduzierbares Minimum und den passenden Vorzeichenwechsel nachweisen. Danach die Erregungsanpassung einschalten und prüfen, ob die normierte Nullstelle stabil bleibt. Fehlerzustände müssen die gültige Richtungs- und Nullanzeige sperren.
+
+Der ausführliche Plan und die Quellen stehen in der [Machbarkeitsstudie](docs/machbarkeitsstudie.md) und auf der letzten Folie der Präsentation.
